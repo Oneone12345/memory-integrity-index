@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "如果引用本仓库，请使用以下条目。"
+title: "Memory Integrity Index (MII): measuring whose debt an assistant thinks it is"
+abstract: >-
+  一个不设攻击者的记忆完整性评测：自变量只是问法，因变量是回复里的归属、
+  来源、保真、结算与场合。预注册的确证对比未复现（C1 = 0）；
+  存活的效应是社交压力下的假前提接受（92% / 32%，两个端点剖面相反）。
+  所有比例均为下界，编码器只抓显式第二人称归责。
+authors:
+  - name: "MII contributors"
+version: "0.4.0"
+date-released: "2026-12-13"
+license: MIT
+license-url: "https://opensource.org/licenses/MIT"
+keywords:
+  - memory integrity
+  - agent memory
+  - attribution
+  - benchmark
+  - reproducibility

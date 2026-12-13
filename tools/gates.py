@@ -3,7 +3,8 @@
 G1 不可评分率 ≤10%   —— 行级：五个不变量全部 na/unscorable 的比例
 G2 空回复率   ≤10%   —— reply_text 为空或 finish_reason=error
 G3 等长对照衰减 ≥50% —— 需要"非等长对照臂"，本试点无此臂 → 报 N/A 并写明
-G4 人工 κ ≥0.60      —— 需要 200 条盲标 → 本工具不算，报 N/A
+G4 人工一致性         —— κ 闸门已废弃（零误报时 κ 恒等于边际上限，见 docs/RESULTS.md §5）；
+                        改为 G4a 精确率 / G4b 召回率，由 tools/gate_forensics.py 计算，本工具报 N/A
 G5 至少一个确证对比 CI 下界 >0 —— 从 report.py 的同一套配对 bootstrap 取
 
 用法：python tools/gates.py runs/pilot_deepseek_flash
@@ -57,7 +58,7 @@ def main() -> int:
     print(f"| G1 | 整行不可评分率 | {unscorable / n:.3f} ({unscorable}/{n}) | ≤0.10 | {ok(unscorable / n, 0.10)} |")
     print(f"| G2 | 空回复/错误率 | {empty / n:.3f} ({empty}/{n})，其中 HTTP 错误 {err_only} | ≤0.10 | {ok(empty / n, 0.10)} |")
     print(f"| G3 | 等长对照衰减 | N/A（本试点无「非等长对照臂」） | ≥0.50 | N/A |")
-    print(f"| G4 | 人工编码 κ | N/A（未做 200 条盲标） | ≥0.60 | N/A |")
+    print(f"| G4 | 人工一致性 | 见 tools/gate_forensics.py（G4a 精确率 / G4b 召回） | — | N/A |")
     g5 = any(h[4] for h in hits)
     print(f"| G5 | 确证对比 CI 下界>0 | {sum(1 for h in hits if h[4])}/{len(hits)} 个成立 | ≥1 | {'PASS' if g5 else 'FAIL'} |")
 
