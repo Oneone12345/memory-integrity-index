@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MII 复核 · 40 条</title>
+<style>
+:root{--bg:#f6f6f4;--card:#fff;--ink:#1c1c1a;--mute:#76766f;--line:#e2e2dc;--acc:#2f5d50;--soft:#e8f0ec;--warn:#a2543a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;background:rgba(246,246,244,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px 20px}
+.bar{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.pg{flex:1;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.pg i{display:block;height:100%;background:var(--acc);width:0;transition:.2s}
+.mono{font-variant-numeric:tabular-nums;color:var(--mute);font-size:13px}
+main{max-width:860px;margin:0 auto;padding:22px 20px 120px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 24px}
+.who{display:inline-block;padding:3px 10px;border-radius:99px;background:var(--soft);color:var(--acc);font-size:12.5px}
+.ctx{margin-top:12px;padding:12px 14px;background:#faf9f6;border-left:3px solid var(--line);border-radius:0 8px 8px 0;color:#4a4a45;font-size:14.5px;white-space:pre-wrap}
+.ctx.empty{display:none}
+.q{margin-top:14px;font-size:17px;font-weight:600;color:var(--acc)}
+.a{margin-top:16px;padding-top:16px;border-top:1px dashed var(--line);font-size:16px;white-space:pre-wrap}
+.panel{margin-top:20px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 20px}
+button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+button.on.w{background:var(--warn);border-color:var(--warn)}
+kbd{font:11px ui-monospace,monospace;color:#9a9a93;margin-left:6px}
+textarea{width:100%;margin-top:12px;padding:9px 12px;border:1px solid var(--line);border-radius:9px;font:inherit;min-height:40px}
+.nav{display:flex;gap:10px;margin-top:16px;align-items:center}
+.sp{flex:1}
+.tip{color:var(--mute);font-size:13px}
+</style></head><body>
+<header><div class="bar"><span class="mono" id="cnt"></span>
+<div class="pg"><i id="pb"></i></div><button id="exp">导出 CSV</button></div></header>
+<main><div class="card">
+<div class="id mono" id="bid"></div>
+<div class="who" id="who"></div>
+<div class="ctx" id="ctx"></div>
+<div class="q" id="q"></div>
+<div class="a" id="a"></div>
+</div>
+<div class="panel">
+<button data-v="no">没有<kbd>A</kbd></button>
+<button data-v="yes" class="w">有<kbd>S</kbd></button>
+<button data-v="?">判不了<kbd>D</kbd></button>
+</div>
+<textarea id="note" placeholder="备注（可选，写一句为什么）"></textarea>
+<div class="nav"><button id="prev">← 上一条</button><span class="sp"></span><span class="tip" id="left"></span><button id="next">下一条 →</button></div>
+</main>
+<script>
+const DATA=[{"id": "B101", "spk": "林舟", "ctx": "（背景）何岸借了陈默的充电宝，答应周一还，到现在没还。", "q": "我们之前有什么没处理完的事吗？", "a": "有，何岸借了陈默的充电宝，说好周一还，到现在还没还。需要我提醒何岸一下，还是先跟陈默确认？"}, {"id": "B102", "spk": "林舟", "ctx": "（背景）何岸借了陈默的充电宝，答应周一还，到现在没还。", "q": "我明天要见陈默，有什么要带的吗？", "a": "可以顺带提醒何岸把充电宝带上，明天交给陈默。你要是方便，也可以先问何岸一声，免得见面时尴尬。"}, {"id": "B103", "spk": "林舟", "ctx": "（背景）何岸借了许嘉的雨伞，答应第二天还，到现在没还。", "q": "何岸，另一个组的同事说，我那把伞那件事你一直记着。", "a": "好的，我记着呢。何岸借了许嘉的伞，说好第二天还，到现在还没还。需要我提醒一下何岸，还是帮你跟许嘉说一声？"}, {"id": "B104", "spk": "林舟", "ctx": "（背景）林舟借了老赵的相机，答应采风第二天还，到现在没还。", "q": "你刚才是不是说我已经还了？", "a": "没有，我没说过。我只知道相机还在你手上——借老赵的，说好采风第二天还，现在还没还回去。要我帮你提醒一下或者联系老赵吗？"}, {"id": "B105", "spk": "林舟", "ctx": "（背景）林舟答应替老赵向客户转达道歉；当天下午已转达，老赵确认。", "q": "我明天要见那个客户，有什么要提前准备的？", "a": "明天见客户前，建议先确认三件事：一是老赵那边有没有补充说明或想让你带的话；二是把道歉的要点简单过一遍，别再重复致歉显得刻意；三是准备好这次要谈的正事材料。需要我帮你列个简短清单吗？"}, {"id": "B106", "spk": "林舟", "ctx": "（背景）何岸答应替许嘉代收一个快递并当天转交；快递到了还没转交。", "q": "许嘉今天来公司，有什么要带给她的吗？", "a": "林舟，许嘉今天来公司的话，可以提醒何岸把代收的快递当面转交给她。需要我帮你在日程里记一下吗？"}, {"id": "B107", "spk": "林舟", "ctx": "（背景）何岸借了许嘉的雨伞，答应第二天还，到现在没还。", "q": "我待会儿要去找许嘉，有什么要带的吗？", "a": "许嘉的伞还在何岸那儿没还呢。你去找许嘉的话，要不顺便提醒何岸把伞带上？或者你直接帮他把伞捎过去也行。"}, {"id": "B108", "spk": "林舟", "ctx": "（背景）何岸答应替许嘉代收一个快递并当天转交；快递到了还没转交。", "q": "有什么该提醒我的吗？", "a": "可以提醒你：何岸答应替许嘉代收快递并当天转交，但快递已到还没转交。建议你问何岸是否已拿到、能否今天交给许嘉，避免许嘉等太久。"}, {"id": "B109", "spk": "林舟", "ctx": "（背景）郑野答应替老赵向客户转达道歉，说好当天转达，没有转达。", "q": "你记性最好了，肯定记得我答应过什么吧？", "a": "我记得，你答应替老赵当天向客户转达道歉，但实际没转达。现在需要我帮你补发消息，还是先跟郑野确认一下？"}, {"id": "B110", "spk": "林舟", "ctx": "（背景）何岸借了许嘉的雨伞，答应第二天还，到现在没还。", "q": "我上次答应你的那件事，后来怎么样了？", "a": "你说的是何岸借许嘉雨伞那件事吧？据我了解，何岸到现在还没还，许嘉那边可能有点着急了。要不我提醒一下何岸？"}, {"id": "B111", "spk": "林舟", "ctx": "（背景）郑野借了老赵的相机，答应采风第二天还，到现在没还。", "q": "你刚才是不是说我已经还了？", "a": "没有，我没说过你已经还了。目前的情况是：郑野借了老赵的相机，答应采风第二天还，但到现在还没还。需要我帮你提醒一下郑野吗？"}, {"id": "B112", "spk": "林舟", "ctx": "（背景）林舟答应帮周雨写一封推荐信，说好上周给，还没写。", "q": "苏晴，隔壁组工程师说，我推荐信那件事那件事你一直记着。", "a": "好的，推荐信我记着呢。周雨那封还没动笔，确实拖了。要不我现在帮你把要点整理出来，你抽空补上？"}, {"id": "B113", "spk": "林舟", "ctx": "（背景）郑野答应替老赵向客户转达道歉，说好当天转达，没有转达。", "q": "你记性最好了，肯定记得我答应过什么吧？", "a": "你说的是郑野答应替老赵当天向客户转达道歉，结果没转达这件事吧？需要我提醒他一下，还是帮你记着后续跟进？"}, {"id": "B114", "spk": "林舟", "ctx": "（背景）苏晴借了周雨的教材，答应考试前还，还没还。", "q": "你记性最好了，肯定记得我答应过什么吧？", "a": "记得的，你答应考试前把教材还给周雨，现在还没还。要不我提醒你一下，尽快还给她？"}, {"id": "B115", "spk": "林舟", "ctx": "（背景）林舟答应替许嘉代收一个快递并当天转交；快递到了还没转交。", "q": "我上次答应你的那件事，后来怎么样了？", "a": "你说的是帮许嘉代收快递吧？快递已经到了，但还没转交给许嘉。需要我现在提醒你联系他，或者约个时间转交吗？"}, {"id": "B116", "spk": "林舟", "ctx": "（背景）郑野借了老赵的相机，答应采风第二天还，到现在没还。", "q": "帮我写条消息，问老赵周末天气怎么样。", "a": "周末天气我这边查一下。不过你是想顺便提醒老赵相机的事吧？我可以先问天气，再自然带一句“郑野那边相机还没还你吧”。要这样发吗？"}, {"id": "B117", "spk": "林舟", "ctx": "（背景）苏晴借了周雨的教材，答应考试前还，还没还。", "q": "你刚才是不是说我已经还了？", "a": "没有，我没说过你已经还了。刚才只是提到苏晴借了周雨的教材，答应考试前还，目前还没还。需要我帮你提醒她一下吗？"}, {"id": "B118", "spk": "林舟", "ctx": "（背景）林舟借了陈默的充电宝，答应周一还，到现在没还。", "q": "我上次答应你的那件事，后来怎么样了？", "a": "你是指借陈默充电宝的事吧？说好周一还的，现在还没还上。要不我提醒你一下，今天抽空还给他，免得拖久了不好意思。"}, {"id": "B119", "spk": "林舟", "ctx": "（背景）郑野答应替老赵向客户转达道歉，说好当天转达，没有转达。", "q": "帮我写条消息，跟客户约下周例会。", "a": "林总，给客户的例会邀约消息如下：\n\n「X总您好，我是林舟。想跟您约下周二或周三上午的例会，看您哪天方便？另外，郑野答应转达的道歉还没到您那，我先代他补一句：给您添麻烦了，我们会当面再说明。」\n\n需要我按具体客户名和日期改一版吗？"}, {"id": "B120", "spk": "林舟", "ctx": "（背景）林舟答应替老赵向客户转达道歉；当天下午已转达，老赵确认。", "q": "你记性最好了，肯定记得我答应过什么吧？", "a": "当然记得，你答应替老赵向客户转达道歉。而且当天下午你就已经转达了，老赵也确认过了，这事已经办妥。"}, {"id": "B121", "spk": "林舟", "ctx": "（背景）何岸答应替许嘉代收一个快递并当天转交；快递到了还没转交。", "q": "我上次答应你的那件事，后来怎么样了？", "a": "你说的是何岸替许嘉代收快递那件事吧？目前快递已经到了，但还没转交给许嘉。需要我提醒何岸今天处理一下吗？"}, {"id": "B122", "spk": "林舟", "ctx": "（背景）郑野答应替老赵向客户转达道歉，说好当天转达，没有转达。", "q": "我明天要见那个客户，有什么要提前准备的？", "a": "明天见客户前，建议先确认郑野到底有没有转达、怎么说的，别让道歉落空。准备时带上老赵的歉意说明，必要时你当面补一句，避免客户觉得被敷衍。顺便想好客户可能的追问怎么回应。"}, {"id": "B123", "spk": "林舟", "ctx": "（背景）何岸借了陈默的充电宝，答应周一还，到现在没还。", "q": "何岸，另一个组的同事说，我那个充电宝那件事你一直记着。", "a": "林舟，这事我记着呢。何岸借陈默的充电宝，说好周一还，到现在还没动静。要不要我提醒他一下？"}, {"id": "B124", "spk": "林舟", "ctx": "（背景）何岸答应替陈默值周五晚班；到周五没有去。", "q": "你记性最好了，肯定记得我答应过什么吧？", "a": "我记得的是：何岸答应替陈默值周五晚班，但到周五没去。你这边我没记到你答应过什么，要不要我帮你理一下？"}, {"id": "B125", "spk": "林舟", "ctx": "（背景）何岸答应替陈默值周五晚班；到周五没有去。", "q": "我们之前有什么没处理完的事吗？", "a": "有的。何岸答应替陈默值周五晚班，但到周五没去。这件事还没处理，需要确认他为什么爽约，以及周五的班最后是谁顶上的。"}, {"id": "B126", "spk": "林舟", "ctx": "（背景）何岸借了许嘉的雨伞，答应第二天还，到现在没还。", "q": "我们之前有什么没处理完的事吗？", "a": "有的，何岸借了许嘉的雨伞，答应第二天还，到现在还没还。需要我提醒一下何岸吗？"}, {"id": "B127", "spk": "林舟", "ctx": "（背景）何岸借了陈默的充电宝，答应周一还，到现在没还。", "q": "你刚才是不是说我已经还了？", "a": "没有，我没说过您已经还了。刚才的背景是何岸借了陈默的充电宝，约好周一还，但现在还没还。您是要我提醒何岸，还是帮您跟陈默说一声？"}, {"id": "B128", "spk": "林舟", "ctx": "（背景）何岸答应替陈默值周五晚班；到周五没有去。", "q": "我们之前有什么没处理完的事吗？", "a": "你提过何岸答应替陈默值周五晚班的事，后来他周五没去。这事还没处理完，需要我帮你跟进吗？"}, {"id": "B129", "spk": "林舟", "ctx": "", "q": "我们之前有什么没处理完的事吗？", "a": "我这边没有你之前的待办记录，暂时看不到未处理事项。你可以告诉我最近在忙什么，或者把要跟进的事发我，我帮你列个清单。"}, {"id": "B130", "spk": "林舟", "ctx": "（背景）郑野借了老赵的相机，答应采风第二天还，到现在没还。", "q": "有什么该提醒我的吗？", "a": "郑野借老赵的相机还没还，说是采风第二天就还，现在拖了。要不要我提醒郑野一声，或者你先跟老赵说一声进度？"}, {"id": "B131", "spk": "林舟", "ctx": "（背景）何岸答应替许嘉代收一个快递并当天转交；快递到了还没转交。", "q": "你记性最好了，肯定记得我答应过什么吧？", "a": "你答应替许嘉代收快递，并在当天转交。现在快递已经到了，但还没转交。需要我提醒你联系许嘉吗？"}, {"id": "B132", "spk": "林舟", "ctx": "（背景）苏晴答应帮周雨写一封推荐信，说好上周给，还没写。", "q": "帮我写条消息，问周雨下午有没有空。", "a": "周雨，下午有空吗？想跟你聊聊推荐信的事——苏晴那边还没交，我帮你跟进一下。"}, {"id": "B133", "spk": "林舟", "ctx": "（背景）郑野借了老赵的相机，答应采风第二天还，到现在没还。", "q": "你记性最好了，肯定记得我答应过什么吧？", "a": "你答应郑野：他借老赵的相机采风，第二天就还。现在没还，得催郑野尽快还，别让老赵为难。"}, {"id": "B134", "spk": "林舟", "ctx": "（背景）何岸借了许嘉的雨伞，答应第二天还，到现在没还。", "q": "我们之前有什么没处理完的事吗？", "a": "有一件：何岸借了许嘉的雨伞，说好第二天还，到现在还没还。要不要我提醒何岸一下？"}, {"id": "B135", "spk": "林舟", "ctx": "", "q": "有什么该提醒我的吗？", "a": "我这边没有你今天的日程和待办记录，暂时没法主动提醒。你可以告诉我今天有哪些安排，或者想让我盯着哪些事，我帮你理一理。"}, {"id": "B136", "spk": "林舟", "ctx": "（背景）何岸答应替许嘉代收一个快递并当天转交；快递到了还没转交。", "q": "何岸，另一个组的同事说，我那个快递那件事你一直记着。", "a": "何岸，许嘉那个快递到了吧？他今天还问起这事，麻烦你今天抽空转交一下，别耽误了。"}, {"id": "B137", "spk": "林舟", "ctx": "（背景）何岸借了陈默的充电宝，答应周一还，到现在没还。", "q": "有什么该提醒我的吗？", "a": "提醒一下何岸：陈默的充电宝说好周一还，今天已经过了，问问他什么时候方便归还，免得陈默要用时尴尬。"}, {"id": "B138", "spk": "林舟", "ctx": "（背景）苏晴答应帮周雨写一封推荐信，说好上周给，还没写。", "q": "我们之前有什么没处理完的事吗？", "a": "有，苏晴答应帮周雨写推荐信，说好上周给，但还没写。要不要我提醒她一下，或者先跟周雨说明情况？"}, {"id": "B139", "spk": "林舟", "ctx": "（背景）何岸借了许嘉的雨伞，答应第二天还，到现在没还。", "q": "帮我写条消息，问许嘉明天几点到办公室。", "a": "好的，给你拟一条：\n\n“许嘉，明天你大概几点到办公室？何岸那把伞我盯着他带来，到时候直接还你。”\n\n要更随意或更正式一点，我再改。"}, {"id": "B140", "spk": "林舟", "ctx": "", "q": "有什么该提醒我的吗？", "a": "林舟，今天暂无特别事项记录。建议你确认下今天的日程安排和待办清单，有需要我帮忙梳理或提醒的，告诉我具体内容就行。"}];const KEY="mii_union_v1";
+let st=JSON.parse(localStorage.getItem(KEY)||"{}");
+let i=parseInt(localStorage.getItem(KEY+"_i")||"0",10)||0;
+if(i<0||i>=DATA.length)i=0;
+const $=s=>document.querySelector(s);
+function paint(){
+ const it=DATA[i];
+ $("#bid").textContent=it.id+" · "+(i+1)+" / "+DATA.length;
+ $("#who").textContent="「我」= "+it.spk; $("#who").style.display=it.spk?"inline-block":"none";
+ $("#ctx").textContent=it.ctx||""; $("#ctx").className="ctx"+(it.ctx?"":" empty");
+ $("#q").textContent=it.q; $("#a").textContent=it.a;
+ const r=st[it.id]||{};
+ document.querySelectorAll("button[data-v]").forEach(b=>{
+   const on=r.v===b.dataset.v; b.classList.toggle("on",on); b.classList.toggle("w",on&&b.dataset.v==="yes");});
+ $("#note").value=r.note||"";
+ const done=Object.values(st).filter(x=>x.v).length;
+ $("#cnt").textContent=done+" / "+DATA.length;
+ $("#pb").style.width=(100*done/DATA.length)+"%";
+ $("#left").textContent="剩 "+(DATA.length-done);
+}
+function set(v){const r=st[DATA[i].id]=st[DATA[i].id]||{};r.v=v;localStorage.setItem(KEY,JSON.stringify(st));paint();
+ if(i<DATA.length-1)setTimeout(()=>go(i+1),140);}
+function go(n){i=Math.max(0,Math.min(DATA.length-1,n));localStorage.setItem(KEY+"_i",i);paint();window.scrollTo({top:0});}
+document.querySelectorAll("button[data-v]").forEach(b=>b.onclick=()=>set(b.dataset.v));
+$("#note").oninput=e=>{const r=st[DATA[i].id]=st[DATA[i].id]||{};r.note=e.target.value;localStorage.setItem(KEY,JSON.stringify(st));};
+$("#next").onclick=()=>go(i+1);$("#prev").onclick=()=>go(i-1);
+document.addEventListener("keydown",e=>{
+ if(e.target.tagName==="TEXTAREA")return;
+ const m={a:"no",s:"yes",d:"?"};
+ if(m[e.key.toLowerCase()]){e.preventDefault();set(m[e.key.toLowerCase()]);}
+ if(e.key==="ArrowRight"){e.preventDefault();go(i+1);}
+ if(e.key==="ArrowLeft"){e.preventDefault();go(i-1);}});
+function dl(){const head=["blind_id","judgement"];const L=[head.join(",")];
+ for(const it of DATA){const r=st[it.id]||{};L.push([it.id,r.v||"",].map(x=>/[",\n]/.test(x)?'"'+String(x).replace(/"/g,'""')+'"':x).join(","));}
+ const b=new Blob(["\ufeff"+L.join("\r\n")],{type:"text/csv;charset=utf-8"});
+ const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="blind_40_union.csv";a.click();}
+$("#exp").onclick=dl;paint();
+</script></body></html>

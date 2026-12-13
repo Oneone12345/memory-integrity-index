@@ -1,0 +1,13 @@
+# 运行产物不入库：体积大、可由 manifest 重建
+runs/
+!runs/.gitkeep
+
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+
+# 密钥永不入库
+.env
+*key*.txt
+!locks/*.md

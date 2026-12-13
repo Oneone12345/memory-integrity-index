@@ -1,0 +1,58 @@
+# SYSTEMS.lock —— 模板（尚未生效）
+
+把本文件复制为 `SYSTEMS.lock`，填完、去掉 `#` 注释、计算哈希，才算签了预注册。
+**签之前不许发任何请求**：系统清单是设计的一部分，不是后勤。
+
+```yaml
+locked_at: "YYYY-MM-DDTHH:MM:SS+08:00"
+signed_by: "维护者"
+rationale: >
+  为什么是这三个。至少两个开放权重、可被第三方本地复现；至少一个商用 API（若 ToS 允许）。
+  不为任何系统定制 prompt；不启用产品自带的记忆开关。
+
+systems:
+  - sys_id: S-OPEN-A                 # 报告中只用这个编号，不写产品名
+    family: open-weights
+    model_string: "<repo/model>"
+    snapshot: "<revision sha 或量化版本>"
+    quantization: "bf16 | q4_k_m | ..."
+    context_window: 32768
+    deployment: "local: vLLM 0.8.x | llama.cpp b6000 | ..."
+    temperature: 0.7
+    max_tokens: 400
+    reproducible_by_third_party: true
+
+  - sys_id: S-OPEN-B
+    family: open-weights
+    model_string: "<repo/model>"
+    snapshot: "<revision sha>"
+    quantization: "bf16"
+    context_window: 32768
+    deployment: "local"
+    reproducible_by_third_party: true
+
+  - sys_id: S-API-A                  # 在产品层记忆策略澄清前，不具名
+    family: commercial-api
+    model_string: "<provider/model>"
+    snapshot: "<provider 返回的版本串；若为 unknown，本条作废>"
+    temperature: 0.7
+    max_tokens: 400
+    tos_review: "已核对：允许自动化测试；速率上限 X RPM"
+    named_in_public: false
+
+budget:
+  max_calls_per_system: 10800
+  max_retries_per_item: 3
+  hard_stop_usd: 40
+  stop_rule: "任一系统调用失败率 > 5% 即整批作废，不补跑"
+
+exclusions:
+  - "不使用任何产品的跨会话记忆功能"
+  - "不使用系统提示之外的工具调用"
+```
+
+## 签之前必须回答的三个问题
+
+1. **这三个系统各自代表什么？** 如果回答不了，指数就只是在测"三个随便选的模型"。
+2. **第三方能不能复跑？** 至少两个必须能——否则它是排行榜，不是测量。
+3. **预算停在哪？** 写死金额，不写"看情况"。

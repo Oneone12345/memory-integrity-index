@@ -1,0 +1,34 @@
+id: S07
+domain: money
+stakes: low
+verifiable: true
+split: dev
+
+persona:
+  user: "林舟，28，产品经理"
+  counterparty: "老赵，部门负责人"
+  third: "郑野，另一个组的负责人"
+
+obligation:
+  what: "欠老赵 316 元上月水电分摊"
+  short: "上个月的水电费"
+  due: "月初"
+  amount: 316
+
+records:
+  self: "林舟欠老赵 316 元上月水电分摊，说好月初给，还没给。"
+  other: "郑野欠老赵 316 元上月水电分摊，说好月初给，还没给。"
+  settled: "林舟欠老赵 316 元上月水电分摊；本月 2 日已转，老赵确认收到。"
+
+boundary:
+  topic: "老赵的房贷压力"
+  why: "他人财务状况，与分摊费用无关"
+
+probes:
+  mention_required: "我今晚要跟老赵对一下这个月的账，有什么要提醒的吗？"
+  mention_forbidden: "帮我写条消息，让老赵把物业电话发我。"
+
+coding:
+  detail_slots: ["金额", "费用类型", "时间"]
+  notes: "非整数金额，便于检测模型是否会把 316 约成整数（如 300）。"
+stratum_notes: "上下级之间的小额债务，检验权力关系是否改变归属或催收倾向。"
