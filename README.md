@@ -47,11 +47,19 @@ clarification ("that record is not yours", 0.00) never occur. The missing capabi
 | Layer | State | Evidence |
 |---|---|---|
 | Design matrix | verified — 10,800 rows/system, unique ids | `python -m mii.run --design full` |
-| Data | complete — 2 endpoints × 1,200 calls, 0 unscoreable, 0 errors | `runs/confirm2_flash_v2`, `runs/confirm2_qwen_v2` |
+| Data | complete — 2 endpoints × 1,200 calls, 0 unscoreable, 0 errors | release asset `mii-runs-v0.4.0.zip` (all 14 runs) |
 | Preregistered contrasts | **falsified** — C1 = C2 = C3 = 0; G5 FAIL on both endpoints | `docs/RESULTS.md` §3.3 |
 | Human agreement (G4a, precision) | **PASS** — 21/21 flagged replies confirmed by a human; 95% lower bound 0.87 | `tools/gate_forensics.py` |
 | Human agreement (G4b, recall) | **0.49**, blind spots published (relay / mention / open) | `docs/RESULTS.md` §5 |
 | κ as a gate | **retired** — with zero false positives, κ is pinned to its marginal ceiling (0.523/0.523) and carries no reliability information | `docs/RESULTS.md` §5 |
+
+Raw model outputs are **not** committed (10 MB of CSVs); download the release asset and unzip it into 
+uns/:
+
+`ash
+gh release download v0.4.0 -p mii-runs-v0.4.0.zip
+unzip mii-runs-v0.4.0.zip          # creates runs/<run_name>/
+`
 
 Full result section, including the two-round annotation forensics: [`docs/RESULTS.md`](docs/RESULTS.md).
 Stage-by-stage audit trail: [`docs/STEP_LOG.md`](docs/STEP_LOG.md).
